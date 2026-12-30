@@ -32,7 +32,8 @@ rev file.txt | base64 -d
 ### Step 2: 
 
 After decoding we get a python script we need to find the keyword
-![alt text](image-1.png)
+<img width="1015" height="448" alt="image-1" src="https://github.com/user-attachments/assets/7aabcc4d-7b1d-41a8-8a3c-2c819b248065" />
+
 
 ### Step 3: 
 
@@ -40,7 +41,8 @@ based on the description we can know that the keyword is a movie done by clint e
 "The Dead Pool"
 which gives the flag
 
-![alt text](image.png)
+<img width="293" height="302" alt="image" src="https://github.com/user-attachments/assets/cc10d39d-b5e9-4ba1-a2e0-f7da850b8217" />
+
 
 ---
 
