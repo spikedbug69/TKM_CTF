@@ -24,7 +24,7 @@ Our intern tried to "clean up" an important image before archiving it. Now nothi
 ### Identify the file
 
 - file challenge returns data.
-- xxd challenge | head shows sRGB, gAMA, pHYs and IDAT, so it's a PNG.
+` xxd challenge | head shows sRGB, gAMA, pHYs and IDAT, so it's a PNG. `
 ### Find the damage
 
 - The 8-byte signature and the 25-byte IHDR chunk are missing.
