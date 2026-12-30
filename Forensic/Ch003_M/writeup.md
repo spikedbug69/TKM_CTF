@@ -1,11 +1,11 @@
-# Challenge Writeup Misc 1 
+# Challenge Writeup Forensic 3 
 
 ## Challenge Name : Last One Standing
 
 | Field | Details |
 |---|---|
-| **Category** |  Misc |
-| **Difficulty** | Easy |
+| **Category** |  Forensic |
+| **Difficulty** | Medium |
 | **Author** | Ajay |
 
 ---

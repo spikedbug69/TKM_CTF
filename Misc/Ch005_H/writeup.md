@@ -1,11 +1,11 @@
-# Challenge Writeup Misc 1 
+# Challenge Writeup Misc 5 
 
 ## Challenge Name : Last One Standing
 
 | Field | Details |
 |---|---|
 | **Category** |  Misc |
-| **Difficulty** | Easy |
+| **Difficulty** | Hard |
 | **Author** | Ajay |
 
 ---

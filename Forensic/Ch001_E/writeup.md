@@ -1,4 +1,4 @@
-# Challenge Writeup Misc 1 
+# Challenge Writeup Forensic 1 
 
 ## Challenge Name :Headless
 

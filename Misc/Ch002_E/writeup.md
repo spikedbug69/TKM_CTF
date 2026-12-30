@@ -1,4 +1,4 @@
-# Challenge Writeup Misc 1 
+# Challenge Writeup Misc 2 
 
 ## Challenge Name : Last One Standing
 
