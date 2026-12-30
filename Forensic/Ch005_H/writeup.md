@@ -1,47 +1,41 @@
 # Challenge Writeup Misc 1 
 
-## Challenge Name : Last One Standing
+## Challenge Name : Off the Record
 
 | Field | Details |
 |---|---|
-| **Category** |  Misc |
-| **Difficulty** | Easy |
+| **Category** |  Forensic |
+| **Difficulty** | Hard |
 | **Author** | Ajay |
 
 ---
 
 ## 1. Challenge Description
 
-A familiar face from the silver screen spent a decade settling disputes, confronting outlaws, and enforcing his own version of justice. His stories rarely ended with negotiations, and the rules were often written by the man holding the badge. Somewhere among his many pursuits, the answers lie buried in a collection of eighties-era adventures.
+A friendly catch-up between two cricketers was captured on the network. It sounds like the usual talk about a coach under fire, but not every line is small talk. Some things only make sense when you look back at them. Find what they really said.
 
 **Provided Files:**
-- `file.txt`
+- `lets_catchup.pcap`
 
 ---
 
 ## 2. Solution Approach
 
-### Step 1:
+**Step 1: Open the capture.** Load `lets_catchup.pcap` in Wireshark and use **Follow → TCP Stream** on both conversations (ports `4444` and `5555`). Pick out the lines that don't read like chat.
 
-Given a text file which is encoded with reverse and base64
+**Step 2: Discard the fake flag.** Base64-decode `VEtNe3RoaTVfaTVfZmFrM30=` to get `TKM{thi5_i5_fak3}`. This is the decoy.
 
-```bash
-rev file.txt | base64 -d
-```
+**Step 3: Decode part 1.** Apply ROT47 to `'tE}6acI*K|8` to get `VEtNe24xYzMg`, then Base64-decode it to get `TKM{n1c3`.
 
-### Step 2: 
+**Step 4: Decode part 2.** Decrypt `25 76 78` with the Nihilist cipher, using a standard 5×5 square (I/J merged) and key `CRY`:
 
-After decoding we get a python script we need to find the keyword
-<img width="1015" height="448" alt="image-1" src="https://github.com/user-attachments/assets/7aabcc4d-7b1d-41a8-8a3c-2c819b248065" />
+- The key values are C=13, R=42, Y=54.
+- Subtracting gives 12, 34, 24, which reads `BOJ` (24 is I or J).
+- Reversed, it becomes `job`.
 
+**Step 5: Decode part 3.** Decode `aabbb baaba aabba abbaa aaabb abbaa aabab` with the 24-letter Bacon cipher to get `HTGNDNF`. Reversed, it becomes `FNDNGTH`, which the player has to expand to `f1nd1ng_th3`.
 
-### Step 3: 
-
-based on the description we can know that the keyword is a movie done by clint eastwood in the 80s so finding which movie it is is the keyword  and the keyword is 
-"The Dead Pool"
-which gives the flag
-
-<img width="293" height="302" alt="image" src="https://github.com/user-attachments/assets/cc10d39d-b5e9-4ba1-a2e0-f7da850b8217" />
+**Step 6: Decode part 4.** Base64-decode `X3MzY3IzdH0=` to get `_s3cr3t}`.
 
 
 ---
@@ -49,7 +43,7 @@ which gives the flag
 ## 2. Flag
 
 ```text
-TKM{u_r_g0d_damn_ryt}
+TKM{n1c3_job_f1nd1ng_th3_s3cr3t}
 ```
 
 ---
@@ -57,7 +51,6 @@ TKM{u_r_g0d_damn_ryt}
 ## 4. Tools Used
 
 - cyberchef
-- python idle
-- google/wikipedia
+- wireshark
 
 ---
