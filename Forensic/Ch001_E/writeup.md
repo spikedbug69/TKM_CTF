@@ -1,10 +1,10 @@
 # Challenge Writeup Misc 1 
 
-## Challenge Name : Last One Standing
+## Challenge Name :Headless
 
 | Field | Details |
 |---|---|
-| **Category** |  Misc |
+| **Category** |  Forensic |
 | **Difficulty** | Easy |
 | **Author** | Ajay |
 
@@ -12,44 +12,45 @@
 
 ## 1. Challenge Description
 
-A familiar face from the silver screen spent a decade settling disputes, confronting outlaws, and enforcing his own version of justice. His stories rarely ended with negotiations, and the rules were often written by the man holding the badge. Somewhere among his many pursuits, the answers lie buried in a collection of eighties-era adventures.
+Our intern tried to "clean up" an important image before archiving it. Now nothing will open it, and he swears he only removed the boring part at the top. Can you bring it back and find what it's hiding?
 
 **Provided Files:**
-- `file.txt`
+- `challenge`
 
 ---
 
 ## 2. Solution Approach
 
-### Step 1:
+### Identify the file
 
-Given a text file which is encoded with reverse and base64
+- file challenge returns data.
+- xxd challenge | head shows sRGB, gAMA, pHYs and IDAT, so it's a PNG.
+### Find the damage
 
-```bash
-rev file.txt | base64 -d
-```
+- The 8-byte signature and the 25-byte IHDR chunk are missing.
+### Recover the dimensions
 
-### Step 2: 
+- Join the IDAT data and zlib-decompress it to get 895,371 bytes.
+- Each row is 1 + width × 4 bytes, assuming 8-bit RGBA.
+- 895371 = 471 × 1901, so height is 471 and width is 475.
+- Other factorisations exist, so check that every row starts with a filter byte from 0 to 4 and that the image renders properly.
 
-After decoding we get a python script we need to find the keyword
-<img width="1015" height="448" alt="image-1" src="https://github.com/user-attachments/assets/7aabcc4d-7b1d-41a8-8a3c-2c819b248065" />
+### Repair the header
+- Prepend the signature and a new IHDR (475×471, bit depth 8, colour type 6) with a valid CRC.
 
+### Scan the QR code
+- Use the large central code; the three outer squares appear to be distractions.
+- Output: 9R3ci9VNx8FZzI3eNtEV
 
-### Step 3: 
-
-based on the description we can know that the keyword is a movie done by clint eastwood in the 80s so finding which movie it is is the keyword  and the keyword is 
-"The Dead Pool"
-which gives the flag
-
-<img width="293" height="302" alt="image" src="https://github.com/user-attachments/assets/cc10d39d-b5e9-4ba1-a2e0-f7da850b8217" />
-
+### Decode the string
+` echo '9R3ci9VNx8FZzI3eNtEV' | rev | base64 -d `
 
 ---
 
 ## 2. Flag
 
 ```text
-TKM{u_r_g0d_damn_ryt}
+TKM{r3d_15_bst}
 ```
 
 ---
@@ -57,7 +58,6 @@ TKM{u_r_g0d_damn_ryt}
 ## 4. Tools Used
 
 - cyberchef
-- python idle
-- google/wikipedia
+- terminal
 
 ---
