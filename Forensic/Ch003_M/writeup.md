@@ -1,10 +1,10 @@
 # Challenge Writeup Forensic 3 
 
-## Challenge Name : Last One Standing
+## Challenge Name : Calluna’s Needle
 
 | Field | Details |
 |---|---|
-| **Category** |  Forensic |
+| **Category** |  Forensic/Crypto |
 | **Difficulty** | Medium |
 | **Author** | Ajay |
 
@@ -12,44 +12,62 @@
 
 ## 1. Challenge Description
 
-A familiar face from the silver screen spent a decade settling disputes, confronting outlaws, and enforcing his own version of justice. His stories rarely ended with negotiations, and the rules were often written by the man holding the badge. Somewhere among his many pursuits, the answers lie buried in a collection of eighties-era adventures.
+An old drive from a long-forgotten maker has surfaced. It won’t mount, and its 10 MB look like nothing but noise. Somewhere in that heather lies a single needle. Plenty of things will prick your finger first, so don’t trust every flag you find.
 
 **Provided Files:**
-- `file.txt`
+- `challenge.dd`
 
 ---
 
-## 2. Solution Approach
-
-### Step 1:
-
-Given a text file which is encoded with reverse and base64
-
+---
+ 
+## Solution 
+ 
+### 1. Inspect the image
+ 
 ```bash
-rev file.txt | base64 -d
+file challenge.dd      # reports only "data"
+strings -n 8 challenge.dd | grep -E '\.(bak|tmp)'
 ```
-
-### Step 2: 
-
-After decoding we get a python script we need to find the keyword
-<img width="1015" height="448" alt="image-1" src="https://github.com/user-attachments/assets/7aabcc4d-7b1d-41a8-8a3c-2c819b248065" />
-
-
-### Step 3: 
-
-based on the description we can know that the keyword is a movie done by clint eastwood in the 80s so finding which movie it is is the keyword  and the keyword is 
-"The Dead Pool"
-which gives the flag
-
-<img width="293" height="302" alt="image" src="https://github.com/user-attachments/assets/cc10d39d-b5e9-4ba1-a2e0-f7da850b8217" />
-
+ 
+The filenames reveal eight gzip streams: `cache_0.tmp` to `cache_4.tmp` and `log_1.bak` to `log_3.bak`.
+ 
+### 2. Rule out the decoys
+ 
+| Decoy | How it decodes | Result |
+|---|---|---|
+| `cache_*.tmp` | reverse, Base64, ROT47 | `flag{not_this_one_0}` to `_4` |
+| Plain string at `0x10840` | Base64, reverse | `TKM{Dnt_B_50rY_B_Btr}` |
+ 
+### 3. Extract the log fragments
+ 
+```bash
+s=$(for n in 1 2 3; do
+  o=$(grep -abo "log_$n.bak" challenge.dd | cut -d: -f1)
+  tail -c +$((o-9)) challenge.dd | zcat 2>/dev/null
+done)
+echo "$s"              # ==QcDVVaiE0IfBzIfl1KN9DV
+```
+ 
+### 4. Decode the layers
+ 
+| Step | Output |
+|---|---|
+| Reverse, then Base64-decode | `T?M+Y_#0_#A"iUCq` |
+| ROT47 | `%n\|Z*0R_0RpQ:&rB` |
+| Caesar +12 (letters only) | `%z\|L*0D_0DbC:&dN` |
+| ROT47 | `TKM{Y_s0_s3riU5}` |
+ 
+```bash
+echo "$s" | rev | base64 -d | tr '!-~' 'P-~!-O' | tr 'A-Za-z' 'M-ZA-Lm-za-l' | tr '!-~' 'P-~!-O'; echo
+```
 
 ---
 
 ## 2. Flag
 
 ```text
-TKM{u_r_g0d_damn_ryt}
+TKM{Y_s0_s3riU5}
 ```
 
 ---
