@@ -1,10 +1,10 @@
 # Challenge Writeup Forensic 4 
 
-## Challenge Name : Last One Standing
+## Challenge Name : Ghost in the bits
 
 | Field | Details |
 |---|---|
-| **Category** |  Forensic |
+| **Category** |  Forensic/Rev |
 | **Difficulty** | Hard |
 | **Author** | Ajay |
 
@@ -12,52 +12,90 @@
 
 ## 1. Challenge Description
 
-A familiar face from the silver screen spent a decade settling disputes, confronting outlaws, and enforcing his own version of justice. His stories rarely ended with negotiations, and the rules were often written by the man holding the badge. Somewhere among his many pursuits, the answers lie buried in a collection of eighties-era adventures.
+We recovered a program and the file it produced. Can you work out what it encoded?
 
 **Provided Files:**
-- `file.txt`
+- `Ghost_in_bits.tar.gz`
 
 ---
 
 ## 2. Solution Approach
 
-### Step 1:
-
-Given a text file which is encoded with reverse and base64
-
-```bash
-rev file.txt | base64 -d
+## Steps
+1. Run `file mystery`: a 64-bit ELF, not stripped.
+2. Run `./mystery`: it asks for `flag.txt`, so it encodes that file into `output`.
+3. Decompile in Ghidra and read `main`, `emit` and `put`.
+4. `main` maps each character to its index in `alpha`, then emits an end marker.
+5. `emit` looks up `(offset, length)` in `table` and copies those bits from `secret`. This is a variable-length prefix code.
+6. `put` packs the bits into bytes (MSB first) and XORs each with `key`. The output byte becomes the next key.
+7. To reverse it, XOR each byte with the previous output byte (the first with the initial `key`).
+8. Match the bits against the codes until the end marker.
+ 
+## Solver
+Save as `solution/solve.py` and run `python3 solution/solve.py` from the challenge folder.
+ 
+```python
+#!/usr/bin/env python3
+"""Static solver: reads tables from the unstripped ELF. Usage: python3 solution/solve.py"""
+import struct
+ 
+elf = open("dist/mystery", "rb").read()
+shoff = struct.unpack_from("<Q", elf, 0x28)[0]
+shentsize, shnum = struct.unpack_from("<HH", elf, 0x3A)
+sections = [struct.unpack_from("<IIQQQQIIQQ", elf, shoff + i * shentsize) for i in range(shnum)]
+ 
+def symbol(name):
+    for s in sections:
+        if s[1] != 2:  # SHT_SYMTAB
+            continue
+        strtab = sections[s[6]][4]
+        for off in range(s[4], s[4] + s[5], 24):
+            n, _, _, idx, value, size = struct.unpack_from("<IBBHQQ", elf, off)
+            end = elf.index(b"\0", strtab + n)
+            if elf[strtab + n:end].decode().split(".")[0] == name and size:
+                sec = sections[idx]
+                start = sec[4] + value - sec[3]
+                return elf[start:start + size]
+    raise SystemExit(f"symbol {name} not found (is the binary stripped?)")
+ 
+alpha = symbol("alpha").rstrip(b"\0").decode()
+blob = "".join(f"{b:08b}" for b in symbol("secret"))
+table = symbol("table")
+codes = {}
+for i, (off, length) in enumerate(struct.iter_unpack("<HH", table)):
+    codes[blob[off:off + length]] = i
+ 
+key = symbol("key")[0]
+bits = ""
+for b in open("dist/output", "rb").read():
+    bits += f"{b ^ key:08b}"
+    key = b
+ 
+out, cur = "", ""
+for bit in bits:
+    cur += bit
+    if cur in codes:
+        if codes[cur] == len(alpha):
+            break
+        out += alpha[codes[cur]]
+        cur = ""
+print(out)
 ```
-
-### Step 2: 
-
-After decoding we get a python script we need to find the keyword
-<img width="1015" height="448" alt="image-1" src="https://github.com/user-attachments/assets/7aabcc4d-7b1d-41a8-8a3c-2c819b248065" />
-
-
-### Step 3: 
-
-based on the description we can know that the keyword is a movie done by clint eastwood in the 80s so finding which movie it is is the keyword  and the keyword is 
-"The Dead Pool"
-which gives the flag
-
-<img width="293" height="302" alt="image" src="https://github.com/user-attachments/assets/cc10d39d-b5e9-4ba1-a2e0-f7da850b8217" />
-
-
 ---
 
 ## 2. Flag
 
 ```text
-TKM{u_r_g0d_damn_ryt}
+TKM{1_u5d_B_1k_u}
 ```
 
 ---
 
 ## 4. Tools Used
 
+- file
+- Ghidra
 - cyberchef
-- python idle
-- google/wikipedia
+- python3
 
 ---
