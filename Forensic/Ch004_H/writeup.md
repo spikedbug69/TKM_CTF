@@ -81,6 +81,8 @@ for bit in bits:
         cur = ""
 print(out)
 ```
+
+- At last use Enigam Machine to decode `xebdl dzb`
 ---
 
 ## 2. Flag
